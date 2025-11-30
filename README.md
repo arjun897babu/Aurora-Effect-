@@ -1,73 +1,74 @@
-# React + TypeScript + Vite
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+# Aurora Effect
 
-Currently, two official plugins are available:
+Small demo showing a Aurora-style background  React + TypeScript and Motion 
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
 
-## React Compiler
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- **`useMotionValue(initial)`**: creates an animatable value (here used for the color). It stores a reactive value that Motion One can animate efficiently.
+- **`useMotionTemplate`**: builds CSS strings that react to motion values (used to create `backgroundImage`, `border`, and `boxShadow` styles that update as the color animates).
+- **`animate(target, keyframes, options)`** (from `motion`): performs the color animation. In `Hero.tsx` it animates the motion value through an array of colors with easing, duration, and infinite repeat.
 
-## Expanding the ESLint configuration
+How these pieces work together:
+- A `useMotionValue` holds the current color. `animate` updates that value over time.
+- `useMotionTemplate` interpolates the motion value into CSS strings (gradient, border, shadow). Because these templates depend on a motion value, they update smoothly as the value changes.
+- `motion` components apply those styles and provide interactive props (`whileHover`, `whileTap`) for responsive micro-interactions.
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+## Run locally
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+- Install dependencies:
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```powershell
+npm install
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+- Run dev server:
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```powershell
+npm run dev
 ```
+
+
+## Deploying to GitHub Pages (Vite + React)
+
+This is a simple, reliable approach using the `gh-pages` package.
+
+1. Install `gh-pages` (you already ran this):
+
+```powershell
+npm i -D gh-pages
+```
+
+2. Add/update scripts in `package.json`:
+
+```json
+"scripts": {
+  "dev": "vite",
+  "build": "vite build",
+  "predeploy": "npm run build",
+  "deploy": "gh-pages -d dist"
+}
+```
+
+3. Configure Vite `base` for a project site (if deploying to `https://<username>.github.io/<repo>/`). Edit `vite.config.ts` and set `base` to your repo name, for example:
+
+```ts
+import { defineConfig } from 'vite'
+import react from '@vitejs/plugin-react'
+
+export default defineConfig({
+  base: '/Aurora-Effect-/',
+  plugins: [react()],
+})
+```
+
+If you're deploying to a user/organization page (`https://<username>.github.io`) then leave `base` as `/`.
+
+4. Deploy (PowerShell):
+
+```powershell
+npm run deploy
+```
+
+- Ensure your repository is pushed to GitHub and that `gh-pages` has permission to create the `gh-pages` branch.
+- After `npm run deploy`, GitHub Pages should serve your site from the `gh-pages` branch (Settings → Pages may require enabling the branch or selecting the folder `/(root)`).
